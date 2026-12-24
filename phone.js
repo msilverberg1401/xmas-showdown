@@ -16,7 +16,7 @@ let id,name='';try{id=localStorage.getItem('xmas-id');name=localStorage.getItem(
 if(!id){id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('xmas-id',id)}catch(e){}}
 let V={k:'load'},last=0,heard=0,up=0;
 const hi=()=>K.send({a:'hi',id,name});
-const draw=()=>{const old=root.querySelector('input'),keep=old&&old.dataset.q===String(V.q)&&!old.dataset.sent?old.value:'';
+const draw=()=>{const nm=root.querySelector('#nm'),typed=nm?.value,foc=document.activeElement===nm&&nm;const old=root.querySelector('input'),keep=old&&old.dataset.q===String(V.q)&&!old.dataset.sent?old.value:'';
  const head=`<h1>${esc(V.t)}</h1>${V.s?`<p>${esc(V.s)}</p>`:''}`,off=up?'':'<p class="off">Reconnecting…</p>';
  root.innerHTML=off+({
  load:()=>'<h1>Finding the TV…</h1><p>Looking for room '+esc(window.PHONE)+'. Keep the game open on the big screen.</p><p><a href="?" style="color:#fff">Wrong code?</a></p>',
@@ -27,6 +27,7 @@ const draw=()=>{const old=root.querySelector('input'),keep=old&&old.dataset.q===
  role:()=>head+'<button id="peek" class="go">Hold to peek</button><p id="rl" style="min-height:4.5em"></p>',
  num:()=>head+'<form id="af"><input id="an" type="number" inputmode="numeric" step="any" aria-label="Your number"><button class="go">Lock it in</button></form>',
  text:()=>head+'<form id="af"><input id="an" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Send</button></form>'}[V.k]||(()=>''))();
+ const m=root.querySelector('#nm');if(m&&typed!=null){m.value=typed;if(foc)m.focus()}
  const n=root.querySelector('#an');if(n){n.dataset.q=String(V.q);n.value=keep}
  const p=root.querySelector('#peek'),r=root.querySelector('#rl');if(p){p.onpointerdown=()=>r.textContent=V.x;p.onpointerup=p.onpointerleave=p.onpointercancel=()=>r.textContent='';p.oncontextmenu=e=>e.preventDefault();p.onkeydown=e=>{if(e.key==' '||e.key=='Enter')r.textContent=V.x};p.onkeyup=()=>r.textContent=''}};
 const go=v=>K.send({a:'do',id,v,q:V.q});
