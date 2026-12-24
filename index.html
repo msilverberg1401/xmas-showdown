@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Christmas Eve showdown</title>
-<meta name="claude:search" content="A big-screen family game show for Christmas Eve, made to mirror to a TV. Six players split into teams and play a generations quiz, closest-number guesses, a hot seat round, a secret saboteur round, a trivia board, a guess-the-survey round with strikes and steals, a pick-a-present round of family challenges, a who's-most-likely-to vote and a final wager question. It looks like a snowy brick house at dusk whose lit windows are the questions. Similar to a TV quiz show or party trivia night.">
+<meta name="claude:search" content="A big-screen family game show for Christmas Eve, made to mirror to a TV. Six players split into teams and play a generations quiz, closest-number guesses, a hot seat round, a charades round, a trivia board, a guess-the-survey round with strikes and steals, a pick-a-present round of family challenges, a who's-most-likely-to vote and a final wager question. It looks like a snowy brick house at dusk whose lit windows are the questions. Similar to a TV quiz show or party trivia night.">
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -17,6 +17,7 @@ button.on{background:var(--glow)}button.dark{background:var(--pine);color:#fff}b
 input{background:#fff;color:var(--ink);padding:.4em .7em;min-height:44px;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;align-items:center}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.ct{background:none;color:inherit;font:inherit;padding:0 .1em;min-height:44px;width:100%;overflow-wrap:break-word}.ct:hover{background:#0003}.ct:disabled{opacity:1}
 #app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:10px max(16px,2vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -70,137 +71,25 @@ p{margin:0}
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
-<script>
-const BOARDS=[{n:'Christmas board',c:[
-['Movies',['This kid gets left behind when his family flies to Paris for Christmas','Kevin McCallister (Home Alone)'],['Buddy the Elf’s four food groups: candy, candy canes, candy corn and this','Syrup'],['In “It’s a Wonderful Life,” an angel gets its wings whenever this happens','A bell rings'],['The one gift Ralphie wants in “A Christmas Story”','A Red Ryder BB gun'],['The New York department store at the center of “Miracle on 34th Street”','Macy’s']],
-['Carols',['What my true love gave to me on the fifth day','Five golden rings'],['The animal pulling the sleigh in “Jingle Bells”','A horse'],['“Silent Night” was first written in this language','German'],['How many lords are a-leaping?','Ten'],['Good King Wenceslas looked out on this saint’s feast day','Saint Stephen']],
-['Santa',['The reindeer with the glowing red nose','Rudolph'],['How many reindeer pull the sleigh, counting Rudolph?','Nine'],['The reindeer who shares a name with a Valentine’s Day archer','Cupid'],['The only reindeer whose name starts with V','Vixen'],['The real Saint Nicholas was a bishop in what is now this country','Turkey']],
-['World',['“Feliz Navidad” is Merry Christmas in this language','Spanish'],['In Australia, Christmas falls in this season','Summer'],['This country sends London a giant Christmas tree every year','Norway'],['Christmas dinner in Japan often means a bucket from this chain','KFC'],['The kindly witch who brings Italian children gifts in January','La Befana']],
-['Food',['The flavor of a classic red-and-white candy cane','Peppermint'],['A creamy holiday drink of milk, sugar, eggs and nutmeg','Eggnog'],['This tart red berry is harvested from flooded bogs','Cranberry'],['A bûche de Noël is a cake shaped like this','A log (Yule log)'],['The tall, domed Christmas bread from Milan','Panettone']],
-['Grumps',['The Grinch’s dog','Max'],['The town the Grinch steals Christmas from','Whoville'],['How many sizes too small was the Grinch’s heart?','Two'],['Scrooge’s dead business partner, who visits in chains','Jacob Marley'],['Scrooge’s jolly old boss, who threw great Christmas parties','Mr. Fezziwig']]]},
-{n:'Anything goes board',c:[
-['New York',['The country that gave us the Statue of Liberty','France'],['The baseball team that plays in the Bronx','The Yankees'],['How many boroughs are in New York City?','Five'],['The town with a lighthouse at the eastern tip of Long Island','Montauk'],['What the Dutch called New York City','New Amsterdam']],
-['Sports',['Holes in a full round of golf','18'],['Points for a touchdown, before the extra point','Six'],['Kobe Bryant’s snake nickname','Black Mamba'],['The golf tournament that awards a green jacket','The Masters'],['The only country to play in every men’s soccer World Cup','Brazil']],
-['Animals',['The tallest animal on Earth','Giraffe'],['The black-and-white bear that lives on bamboo','Giant panda'],['How many hearts does an octopus have?','Three'],['The only mammal that can truly fly','Bat'],['The name for a group of lions','A pride']],
-['Screen',['The cowboy in “Toy Story”','Woody'],['Harry Potter’s Hogwarts house','Gryffindor'],['The coffee shop on “Friends”','Central Perk'],['The paper company on the American version of “The Office”','Dunder Mifflin'],['The director of both “Titanic” and “Avatar”','James Cameron']],
-['Places',['The largest ocean','The Pacific'],['The smallest U.S. state by area','Rhode Island'],['The capital of Canada','Ottawa'],['The continent with the most countries','Africa'],['The capital of Australia','Canberra']],
-['Kitchen',['Mash avocados with lime and salt to make this','Guacamole'],['The main bean in hummus','Chickpeas'],['How many teaspoons are in a tablespoon?','Three'],['The world’s most expensive spice by weight','Saffron'],['The pasta whose name means “little tongues”','Linguine']]]},
-{n:'Brainy board',c:[
-['History',['The first U.S. president','George Washington'],['The ship the Pilgrims sailed in 1620','The Mayflower'],['The wall that came down in 1989','The Berlin Wall'],['The Roman city buried by Mount Vesuvius in 79 AD','Pompeii'],['The English king forced to agree to the Magna Carta','King John']],
-['Science',['The Red Planet','Mars'],['Au is the chemical symbol for this','Gold'],['The gas plants take in to make their food','Carbon dioxide'],['The hardest natural material','Diamond'],['She won Nobel Prizes in both physics and chemistry','Marie Curie']],
-['Books',['The spider who saves Wilbur the pig','Charlotte'],['Romeo’s true love','Juliet'],['The author of “Pride and Prejudice”','Jane Austen'],['The captain hunting Moby Dick','Captain Ahab'],['The author of “To Kill a Mockingbird”','Harper Lee']],
-['Arts',['He painted the “Mona Lisa”','Leonardo da Vinci'],['The instrument with 88 keys','The piano'],['He painted “The Starry Night”','Vincent van Gogh'],['The composer who kept writing music after losing his hearing','Beethoven'],['He painted his garden’s water lilies about 250 times','Claude Monet']],
-['Words',['The opposite of a synonym','Antonym'],['A word spelled the same forward and backward','Palindrome'],['This French phrase means “already seen”','Déjà vu'],['The only letter not in any U.S. state name','Q'],['The name for the dot over a lowercase i','A tittle']],
-['USA',['How many stars are on the flag?','50'],['The president on the five-dollar bill','Abraham Lincoln'],['The largest state by area','Alaska'],['The first national park','Yellowstone'],['The longest river in the country','The Missouri']]]},
-{n:'Decades board',c:[
-['60s',['The first person to walk on the Moon','Neil Armstrong'],['He gave the “I Have a Dream” speech','Martin Luther King Jr.'],['The British band that rocked “The Ed Sullivan Show” in February 1964','The Beatles'],['The cartoon family living in the space age','The Jetsons'],['The team that won the first Super Bowl','Green Bay Packers']],
-['70s',['The 1977 space movie that introduced Luke Skywalker','Star Wars'],['The dance music that went with mirror balls','Disco'],['The TV show starring the Fonz','Happy Days'],['Atari’s simple table tennis arcade game','Pong'],['The swimmer who won seven golds at the 1972 Olympics','Mark Spitz']],
-['80s',['The yellow arcade hero who eats dots','Pac-Man'],['The movie alien who wants to phone home','E.T.'],['The singer of “Thriller”','Michael Jackson'],['The car that travels through time in “Back to the Future”','A DeLorean'],['The team the U.S. beat in hockey’s “Miracle on Ice”','The Soviet Union']],
-['90s',['The sitcom famously “about nothing”','Seinfeld'],['The little stuffed animals everyone collected','Beanie Babies'],['The NBA team that won six titles','Chicago Bulls'],['The name of the first sheep cloned from an adult cell','Dolly'],['The company Jeff Bezos started in 1994 to sell books','Amazon']],
-['2000s',['The phone Apple launched in 2007','The iPhone'],['The website Mark Zuckerberg started at Harvard','Facebook'],['The swimmer who won eight golds in Beijing','Michael Phelps'],['It stopped being called a planet in 2006','Pluto'],['The team that ended an 86-year title drought in 2004','Boston Red Sox']],
-['2010s',['The Disney movie about Elsa and Anna','Frozen'],['The hip-hop musical about a founding father','Hamilton'],['The 2016 game that had people catching creatures outdoors','Pokémon Go'],['The team that ended a 108-year title drought in 2016','Chicago Cubs'],['How many Chilean miners were rescued in 2010?','33']]]}];
-// answer | points | accepted words
-const SV=[
-['Name something people leave out for Santa','Cookies|380|cookie,biscuit;Milk|290|milk;Carrots for the reindeer|140|carrot,reindeer food;A letter or note|80|letter,note,list;Stockings|60|stocking,sock;Hot chocolate|50|chocolate,cocoa'],
-['Name something that goes wrong on Christmas Day','Someone burns the food|280|burn,food,dinner,turkey,oven,cooking;Guests show up late|230|late,guest,traffic,relative;Missing batteries|150|battery,batteries;Bad weather|110|weather,snow,storm,rain;A gift doesn’t fit|90|fit,size,wrong gift,bad gift,gift;The tree falls over|80|tree;Someone gets sick|60|sick,ill,throw up'],
-['Name something every family has too much of at Christmas','Food|300|food,ham,turkey,leftover;Cookies and candy|220|cookie,candy,dessert,sweet,chocolate,pie;Wrapping paper|160|wrapping,paper,boxes,trash,bags;Board games|110|game,puzzle,cards;Decorations|90|decoration,lights,ornament;Relatives|70|relative,people,family,guest,cousin,uncle,aunt;Presents|50|present,gift,toys'],
-['Name an excuse to leave a family party early','Tired|270|tired,sleep,bed,sleepy;Work tomorrow|230|work,job;Too full to move|180|full,stomach,ate,sick;The kids need to go to bed|120|kid,baby,children;Let the dog out|110|dog,cat,pet;A long drive home|90|drive,traffic,far,weather,snow'],
-['Name a gift nobody is excited to open','Socks|330|sock;A plain tie|190|tie,belt,scarf;An ugly sweater|140|sweater,clothes,clothing,shirt,sweatshirt;Fruitcake|110|fruitcake,cake;A gift card|90|gift card,card;Soap or lotion|80|soap,lotion,candle,toiletries,deodorant;A vacuum or mop|60|vacuum,mop,cleaning,appliance'],
-['Name something you find on a Christmas tree','Ornaments|310|ornament,ball,bulb;Lights|260|light;A star|170|star;An angel|90|angel;Tinsel or garland|80|tinsel,garland,ribbon,popcorn;Candy canes|60|candy;Pine needles|30|needle,branch,pine'],
-['Name something a dad says while everyone opens presents','“How much did that cost?”|240|cost,much,expensive,price,paid;“Throw the paper in the bag”|220|paper,trash,bag,garbage,clean;“Who’s that from?”|170|from,who;“Do we have batteries?”|130|battery,batteries;“Save the box”|110|box,receipt,return;“I need coffee”|80|coffee,tired,sleep;“I didn’t know we got you that”|50|know,mom,surprise'],
-['Name something people do right after a huge holiday dinner','Take a nap|320|nap,sleep,couch,lie down;Eat dessert|210|dessert,pie,eat,cookie;Watch TV or football|170|tv,football,watch,movie,game,basketball;Change into comfy clothes|120|pants,belt,sweatpants,pajamas,clothes,change;Do the dishes|100|dish,clean;Go for a walk|80|walk']
-].map(([q,s])=>({q,a:s.split(';').map(x=>{const[t,p,k]=x.split('|');return{t,p:+p,k:k.split(',')}})}));
-const LIKELY=['fall asleep before 9 tonight','eat the last cookie and not admit it','cry at a Christmas movie','still have shopping to do right now','re-gift something they got last year','get caught peeking at presents','burn Christmas dinner','survive a week in the wilderness','go viral by accident','befriend a total stranger in line','lose their phone while holding it','win a reality show','laugh at the worst possible moment','start a karaoke night'];
-const FINAL=[['Space','On Christmas Eve 1968, the crew of Apollo 8 spoke to the world while orbiting this','The Moon'],['Christmas math','Add up every gift in “The Twelve Days of Christmas,” repeats included. How many?','364'],['Holiday plants','Poinsettias, the red Christmas plant, originally come from this country','Mexico']];
-// title | what to do | seconds | points (0 = twist)
-const GIFTS=['Hum that tune|Hum a Christmas carol. Someone has to name it. No words!|30|300','Silent movie|Act out a Christmas movie without talking. Someone has to guess it.|60|300','Family trivia|The other players agree on one question about this family. Get it right.|30|400','Sock toss|Ball up a sock and land it in a bowl from across the room. Three tries.|30|300','Santa impression|Do your best Santa impression. The others vote: pass or fail.|30|200','Reindeer names|Name all nine reindeer out loud.|40|500','Straight face|Pick one player. The others have 30 seconds to make them laugh. No touching.|30|400','Tree sketch|Draw a Christmas tree with your eyes closed. The others vote: good enough or not.|30|300','Baby picture story|Tell a sweet or funny story from when someone in the room was little. A laugh or an “aww” passes.|60|300','Coal|You got coal. Lose 200 points.|0|-200','Christmas bonus|Free 300 points. Merry Christmas.|0|300','The Grinch|Steal 200 points from whoever is in first. If that is you, give 200 to last place.|0|0'].map(x=>{const[t,q,s,p]=x.split('|');return{t,q,s:+s,p:+p}});
-const OLD='The younger crew',NEW='The 60s crew';
-const SWAP=[[OLD,'Before you returned a tape to the video store, you were supposed to do this','Rewind it'],[NEW,'Someone says “no cap.” What do they mean?','No lie, for real'],[OLD,'Name all four Beatles','John, Paul, George and Ringo'],[NEW,'What does it mean if someone has “rizz”?','Charm'],[OLD,'What year did people first walk on the Moon?','1969'],[NEW,'Someone texts back just the word “bet.” What are they saying?','OK, sounds good'],[OLD,'You need a pencil and a cassette tape. Why?','To wind the loose tape back in'],[NEW,'Your message was “left on read.” What happened?','They saw it and didn’t reply'],[OLD,'The castaways of the S.S. Minnow were on this TV show','Gilligan’s Island'],[NEW,'Taylor Swift fans trade these at her concerts','Friendship bracelets'],[OLD,'The TV family with six kids and a housekeeper named Alice','The Brady Bunch'],[NEW,'You sing a song and someone says you “ate.” Good or bad, and why?','Good: you nailed it'],[OLD,'What do you call the phone you dialed by spinning a wheel?','A rotary phone'],[NEW,'The building game made of blocks, with green monsters called Creepers','Minecraft'],[OLD,'The 1969 music festival held on a dairy farm in Bethel, New York','Woodstock'],[NEW,'What does GOAT stand for?','Greatest of all time']];
-const NEAR=[['How many steps do racers climb to the Empire State Building’s 86th floor?',1576,'steps'],['How many hours are in the month of December?',744,'hours'],['What year was “Jingle Bells” published?',1857,''],['How many feet tall is the Statue of Liberty, from the ground to the tip of the torch?',305,'feet'],['On average, how many miles away is the Moon?',238855,'miles'],['What year did Rudolph first appear, in a department store booklet?',1939,''],['How many feet tall is the Eiffel Tower, antenna included?',1083,'feet'],['About how many pounds does the Liberty Bell weigh?',2080,'pounds'],['What year did a newspaper print the first modern crossword puzzle?',1913,''],['How many feet tall is Mount Everest?',29032,'feet'],['How many feet long is the Golden Gate Bridge, end to end?',8981,'feet']];
-const HOT=['What is the best gift you ever got?','What is your favorite family trip ever?','Which holiday dish could you eat every single day?','If you won a free week anywhere, where would you go?','What was your very first job, or your dream job as a kid?','What movie could you watch a hundred times?','Which smell takes you straight back to childhood?','What small thing makes your whole day better?','Who in this room would you want next to you on a desert island?','What song always gets you singing?','What is your favorite Christmas tradition?','What would you do first with an extra day off every week?'];
-const MIS=['Go around the circle naming Christmas songs. Reach 15 with no repeats.|45','Name one holiday thing for every letter in CHRISTMAS.|60','Count to 15 as a group, one voice at a time, in no set order. If two people speak at once, start over.|90','Tell a Christmas story one word at a time around the circle. It needs 25 words and has to make sense.|60','On three, everyone says a Christmas food. Get four people to match within three tries.|60'].map(x=>x.split('|'));
-const CHAR='Building a snowman,Wrapping a present,Untangling Christmas lights,A penguin,Ice skating,Baking cookies,Santa stuck in the chimney,Playing golf,A snowball fight,Riding a roller coaster,Walking a big dog,Brushing your teeth,Playing the piano,A cat chasing a laser,Going through airport security,Changing a tire,Eating spaghetti,A robot,Taking a selfie,Carving a turkey,Sledding down a hill,Decorating the tree,Putting on tight ski boots,An opera singer,Milking a cow,Trying to stay awake,Opening a stuck jar,Fishing,A mime in a box,Conducting an orchestra,Parallel parking,Surfing,Losing your glasses,A kangaroo,Assembling furniture,Swatting a mosquito,A magician,Bowling a strike,Reindeer taking off,Drinking hot cocoa that’s too hot'.split(',');
-
-</script>
-<script>
-// Carries small encrypted messages between the TV and the phones through two free public MQTT relays.
-// Messages are scrambled with a key made from the room code. That keeps casual eyes out; it is party-game privacy, not a vault.
-const params=new URLSearchParams(location.search);
-// a code in the link joins that room; a phone with no code gets the room code screen; anything else is the TV
-window.PHONE=/^[A-Z]{4}$/i.test(params.get('r')||'')?params.get('r').toUpperCase():!params.has('tv')&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600?'?':null;
-const RELAYS=location.hostname=='localhost'?['ws://localhost:8899']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-function Link(room,host,onMsg,onStatus){
- if(!room){try{room=localStorage.getItem('xmas-room')}catch(e){}
-  if(!room||!/^[A-Z]{4}$/.test(room)){const a='ABCDEFGHJKMNPQRSTUVWXYZ';room=[...crypto.getRandomValues(new Uint32Array(4))].map(b=>a[b%23]).join('');try{localStorage.setItem('xmas-room',room)}catch(e){}}}
- const L={code:room,status:'Connecting…',up:0},enc=new TextEncoder(),seen=new Set(),queue=[],cs=[];let key,base,seq=Date.now();
- const setup=(async()=>{const h=await crypto.subtle.digest('SHA-256',enc.encode('xmas-key-'+room));key=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt']);
-  const t=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('xmas-room-'+room)));base='xmas-showdown/'+[...t.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')})();
- const out=()=>base+(host?'/tv':'/ph'),inn=()=>base+(host?'/ph':'/tv');
- L.send=o=>{o={...o,n:++seq,u:Math.random().toString(36).slice(2)};
-  setup.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(o)))),b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);
-   cs.forEach(x=>x.connected&&x.publish(out(),b,{qos:0}))}).catch(()=>{})};
- const got=async b=>{try{b=new Uint8Array(b);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(seen.has(o.u))return;seen.add(o.u);if(seen.size>3000)seen.clear();onMsg(o)}catch(e){}};
- const stat=()=>{L.up=cs.filter(c=>c.connected).length;L.status=L.up?'Ready for phones':'Connecting…';onStatus&&onStatus(L)};
- setup.then(()=>{if(!window.mqtt){L.status='Phones can’t connect right now. Refresh to try again.';onStatus&&onStatus(L);return}
-  RELAYS.forEach(u=>{const c=mqtt.connect(u,{reconnectPeriod:2000,connectTimeout:8000,keepalive:20});cs.push(c);
-   c.on('connect',()=>c.subscribe(inn(),()=>{stat();if(host)L.send({who:1});else onStatus&&onStatus(L,true)}));c.on('close',stat);c.on('error',()=>{});c.on('message',(_,b)=>got(b))})})
-  .catch(()=>{L.status='Phones need a secure (https) page.';onStatus&&onStatus(L)});
- return L}
-
-</script>
-<script>
-// The phone screen. It draws whatever the TV sends and sends back taps and text.
-if(window.PHONE){
-const root=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-document.title='Christmas Eve phone';document.body.classList.add('phone');
-const st=document.createElement('style');st.textContent=`
-#app.ph{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:100dvh;text-align:center;font-size:20px;padding:20px max(20px,5vw)}
-.ph h1{font-size:clamp(28px,8vw,44px)}.ph button{width:100%;min-height:64px;font-size:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.ph input{font-size:24px;min-height:64px;text-align:center}.ph form{display:grid;gap:12px;width:100%;margin:0}
-.ph .buzz{aspect-ratio:1;width:min(78vw,52vh);margin:auto;border-radius:50%;background:#c42a3f;color:#fff;font:400 clamp(40px,13vw,72px)/1 "Lilita One",Impact,sans-serif;border:10px solid #fff;box-shadow:0 14px 0 #0a3431}
-.ph .buzz:active{transform:translateY(10px);box-shadow:0 4px 0 #0a3431}.ph .opts{display:grid;gap:10px}.ph .hot{background:var(--glow);color:var(--ink);border-radius:20px;padding:30px 14px}
-.ph .off{background:#fff;color:var(--ink);border-radius:12px;padding:8px}`;document.head.append(st);root.className='ph';
-if(window.PHONE=='?'){root.innerHTML='<h1>Enter the room code</h1><p>It’s on the TV</p><form id="cf"><input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Room code" style="text-transform:uppercase;letter-spacing:.3em;font-size:36px"><button class="go">Join</button></form><p id="ce" role="status"></p><p><a href="?tv" style="color:#fff">Run the TV from this phone instead</a></p>';
-root.querySelector('#cf').onsubmit=e=>{e.preventDefault();const v=root.querySelector('#cd').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(v))location.href='?r='+v;else root.querySelector('#ce').textContent='The code is four letters.'}}
-else{
-let id,name='';try{id=localStorage.getItem('xmas-id');name=localStorage.getItem('xmas-name')||''}catch(e){}
-if(!id){id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('xmas-id',id)}catch(e){}}
-let V={k:'load'},last=0,heard=0,up=0;
-const hi=()=>K.send({a:'hi',id,name});
-const draw=()=>{const old=root.querySelector('input'),keep=old&&old.dataset.q===String(V.q)&&!old.dataset.sent?old.value:'';
- const head=`<h1>${esc(V.t)}</h1>${V.s?`<p>${esc(V.s)}</p>`:''}`,off=up?'':'<p class="off">Reconnecting…</p>';
- root.innerHTML=off+({
- load:()=>'<h1>Finding the TV…</h1><p>Looking for room '+esc(window.PHONE)+'. Keep the game open on the big screen.</p><p><a href="?" style="color:#fff">Wrong code?</a></p>',
- name:()=>`<h1>Join the game</h1><form id="nf"><input id="nm" maxlength="14" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(name)}"><button class="go">Join</button></form>`,
- wait:()=>V.hot?`<div class="hot">${head}</div>`:head,
- buzz:()=>head+'<button class="buzz" id="bz">Buzz</button>',
- pick:()=>head+`<div class="opts">${V.o.map(o=>`<button data-v="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>`,
- role:()=>head+'<button id="peek" class="go">Hold to peek</button><p id="rl" style="min-height:4.5em"></p>',
- num:()=>head+'<form id="af"><input id="an" type="number" inputmode="numeric" step="any" aria-label="Your number"><button class="go">Lock it in</button></form>',
- text:()=>head+'<form id="af"><input id="an" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Send</button></form>'}[V.k]||(()=>''))();
- const n=root.querySelector('#an');if(n){n.dataset.q=String(V.q);n.value=keep}
- const p=root.querySelector('#peek'),r=root.querySelector('#rl');if(p){p.onpointerdown=()=>r.textContent=V.x;p.onpointerup=p.onpointerleave=p.onpointercancel=()=>r.textContent='';p.oncontextmenu=e=>e.preventDefault();p.onkeydown=e=>{if(e.key==' '||e.key=='Enter')r.textContent=V.x};p.onkeyup=()=>r.textContent=''}};
-const go=v=>K.send({a:'do',id,v,q:V.q});
-root.addEventListener('pointerdown',e=>{if(e.target.id=='bz'){go(1);navigator.vibrate?.(60)}});
-root.addEventListener('click',e=>{if(e.target.id=='bz'&&e.detail===0)go(1);const b=e.target.closest('[data-v]');if(b){root.querySelectorAll('[data-v]').forEach(x=>x.disabled=true);go(b.dataset.v);setTimeout(hi,1500)}});
-root.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='nf'){const v=root.querySelector('#nm').value.trim();if(!v)return;name=v;try{localStorage.setItem('xmas-name',v)}catch(x){}V={k:'load'};draw();joined=1;hi();return}
- const n=root.querySelector('#an');if(n.value.trim()){go(n.value.trim());n.dataset.sent=1;n.blur()}});
-let joined=!!name;
-const K=Link(window.PHONE,false,m=>{if(m.who){if(joined)hi();return}if(m.to!==id||m.n<last)return;last=m.n;heard=1;const j=JSON.stringify(m.v);if(j!==JSON.stringify(V)){if(m.v.k=='name')joined=0;const b=m.v.hot;V=m.v;draw();if(b)navigator.vibrate?.([80,60,80])}else root.querySelectorAll('[disabled]').forEach(x=>x.disabled=false)},(l,fresh)=>{const u=l.up;if(!!u!==!!up){up=u;draw()}if(fresh&&joined)hi()});
-if(!joined)V={k:'name'};draw();
-setInterval(()=>{if(joined&&(V.k=='load'||!heard))hi()},3000);setInterval(()=>joined&&hi(),15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(joined)hi();lock()}});
-const lock=()=>navigator.wakeLock?.request('screen').catch(()=>{});root.addEventListener('click',lock,{once:true});
-}
-}
-
-</script>
+<script src="questions.js"></script>
+<script src="link.js"></script>
+<script src="phone.js"></script>
 <script>
 if(!window.PHONE){
+// every device gets its own question order, and it keeps moving forward so games don't repeat
+let seed;try{seed=+localStorage.getItem('xmas-seed')}catch(e){}if(!seed){seed=1+Math.floor(Math.random()*2e9);try{localStorage.setItem('xmas-seed',seed)}catch(e){}}
+const mixUp=a=>{for(let i=a.length-1;i>0;i--){seed=seed*48271%2147483647;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}};
+[SWAP,NEAR,HOT,SV,LIKELY,FINAL,CHAR].forEach(mixUp);
+let seen=[];try{seen=JSON.parse(localStorage.getItem('xmas-seen'))||[]}catch(e){}
+const draws=(n,kind,not=[])=>{const pool=CATS.map((_,i)=>i).filter(i=>!not.includes(i)&&(kind=='mix'||CATS[i].k==kind));let f=pool.filter(i=>!seen.includes(CATS[i].n));
+ if(f.length<n){seen=seen.filter(x=>!pool.some(i=>CATS[i].n==x));f=[...f,...pool.filter(i=>!f.includes(i)).sort(()=>Math.random()-.5)].slice(0,Math.max(n,f.length))}
+ const out=[];while(out.length<n&&f.length)out.push(f.splice(rnd(f.length),1)[0]);seen.push(...out.map(i=>CATS[i].n));try{localStorage.setItem('xmas-seen',JSON.stringify(seen))}catch(e){}return out};
+const deal=k=>draws(6,k);
+const cat=i=>CATS[S.bd[i]];
 const shuf=n=>{const o=Array.from({length:n},(_,i)=>i);for(let i=n-1;i;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return o};
 const ng=()=>({o:shuf(12),u:[],c:null,t:0,r:null});
 const gift=i=>{const c=[['#0a3431','#ffdd85'],['#fff','#2f8077'],['#ffdd85','#0a3431'],['#7fd3c4','#fff']][(i+(i>>2))%4];return `<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M14 38H106V96H14Z" fill="${c[0]}"/><path d="M76 38H106V96H76Z" fill="#0002"/><path d="M8 26H112V44H8Z" fill="${c[0]}"/><path d="M8 40H112V45H8Z" fill="#0003"/><path d="M53 26H67V96H53Z" fill="${c[1]}"/><path d="M60 26C30 28 22 4 38 4S58 14 60 26C62 14 66 4 82 4S90 28 60 26Z" fill="${c[1]}"/></svg>`};
-const nh=()=>({sw:{i:0,t:0,b:null,sh:0,r:null},ne:{i:0,g:{},r:null},ho:{i:0,p:0,d:{}},gr:{st:0,res:[],w:null,r:null},ch:{p:0,i:0,o:shuf(CHAR.length),n:0,pk:0}});
+const nh=()=>({sw:{i:0,t:0,b:null,sh:0,r:null},ne:{i:0,g:{},r:null},ho:{i:0,p:0,d:{}},ch:{p:0,i:0,o:shuf(CHAR.length),n:0,pk:0}});
 const word=()=>CHAR[S.h.ch.o[S.h.ch.i%CHAR.length]];
 const crews=()=>S.mode==6&&(S.crew||[]).some(Boolean);
 const nextQ=(t,u)=>{const want=S.crew?.[S.teams[t].m[0]]?OLD:NEW,ok=i=>!crews()||SWAP[i][0]==want,all=SWAP.map((_,i)=>i).filter(ok),f=all.filter(i=>!u.includes(i));return f.length?f[0]:all[0]};
@@ -210,10 +99,11 @@ const TN=['Team Tinsel','Team Eggnog','Team Mistletoe'];
 const $=i=>document.getElementById(i),app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rnd=n=>Math.floor(Math.random()*n);
-let S,hist=[],armed=0;
-const mk=(names,mode)=>({v:1,names,mode,teams:Array.from({length:mode},(_,i)=>({n:mode==6?'':TN[i],m:names.map((_,j)=>j).filter(j=>j%mode==i),s:0})),
- scr:'join',b:0,used:{},dd:BOARDS.map(()=>rnd(6)+'-'+(2+rnd(3))),cl:null,minus:true,fi:0,f:null,li:0,ld:0,fin:{i:rnd(3),st:0,w:Array(mode).fill(0),d:{}}});
+let S,hist=[],armed=0,armedB=0;
+const mk=(names,mode)=>({v:2,names,mode,teams:Array.from({length:mode},(_,i)=>({n:mode==6?'':TN[i],m:names.map((_,j)=>j).filter(j=>j%mode==i),s:0})),
+ scr:'join',used:{},dd:rnd(6)+'-'+(2+rnd(3)),cl:null,minus:true,fi:0,f:null,li:0,ld:0,fin:{i:0,st:0,w:Array(mode).fill(0),d:{}}});
 const fresh=()=>mk([1,2,3,4,5,6].map(n=>'Player '+n),6);
+const carry=o=>{S.bd=o.bd&&!Object.keys(o.used).length?o.bd:deal('mix');S.fi=(o.fi+1)%SV.length;S.li=(o.li+1)%LIKELY.length;S.fin.i=(o.fin.i+1)%FINAL.length;S.h=nh();const h=o.h;if(h){S.h.ne.i=(h.ne.i+1)%NEAR.length;S.h.ho.i=(h.ho.i+1)%HOT.length;S.h.ch.o=h.ch.o;S.h.ch.i=h.ch.i+1;const u=[...(h.sw.u||[]),h.sw.i];S.h.sw.u=u.length>=SWAP.length?[]:u;S.h.sw.i=nextQ(0,S.h.sw.u)}};
 const nf=()=>({open:[],x:0,bank:0,t:0,ph:'play',msg:'First hand up answers. Pick the team that plays, then type its guess.'});
 const tn=i=>{const t=S.teams[i];return S.mode==6?S.names[t.m[0]]:t.n};
 const mem=t=>t.m.map(j=>S.names[j]).join(', ');
@@ -234,7 +124,7 @@ const near=(a,b)=>{if(a==b)return true;if(Math.min(a.length,b.length)<5||Math.ab
 const match=(g,a)=>{const w=words(g);return a.k.some(k=>words(k).every(x=>w.some(y=>near(x,y))))};
 const LL=[0,1,2,3,4,5,6,7].map(i=>`<path d="M${60+i*126} ${i%2?74:70}q-9 9 0 20q9-11 0-20" fill="${['#ffdd85','#fff','#7fd3c4'][i%3]}"/>`).join('');
 const roof=`<svg class="roof" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M760 0h70v60h-70Z" fill="#741624"/><path d="M752 0h86v14h-86Z" fill="#fff"/><path d="M110 12H890L1000 78H0Z" fill="#4a0f1a"/><path d="M110 8H890L925 32Q880 50 850 30T770 32 690 30 600 34 510 30 420 34 330 30 240 34 160 30Q110 52 76 32Z" fill="#fff"/><path d="M0 70H1000V84H0Z" fill="#fff"/>${LL}</svg>`;
-const tabs=[['board','Trivia'],['swap','Gen swap'],['near','Closest wins'],['hot','Hot seat'],['grinch','Grinch'],['char','Charades'],['feud','Survey'],['gifts','Presents'],['likely','Most likely'],['final','Final'],['win','Winner']];
+const tabs=[['board','Trivia'],['swap','Gen swap'],['near','Closest wins'],['hot','Hot seat'],['char','Charades'],['feud','Survey'],['gifts','Presents'],['likely','Most likely'],['final','Final'],['win','Winner']];
 const V={
 join:()=>`<div class="card joinc"><div class="qr">${qr()}</div><div><h1 class="t">Grab your phones</h1><p class="s">Point your camera at the code and tap the link.</p><p>Or go to <b>${esc(short())}</b> and enter the room code</p><p class="d code">${L.code}</p><p>${esc(L.status)}</p><div class="row" style="justify-content:flex-start">${Object.entries(P).map(([,p])=>`<span class="tm">${esc(S.names[p])}</span>`).join('')||'Nobody is in yet'}</div><p><button data-a="go:setup" class="go">${Object.keys(P).length?'Next: teams or solo':'Play without phones'}</button> ${B('kick','Clear phones')}</p></div></div>`,
 setup:()=>`<h1 class="t">Christmas Eve showdown</h1><div class="names">${S.names.map((n,i)=>`<input id="n${i}" data-n="${i}" value="${esc(n)}" maxlength="14" aria-label="Player ${i+1} name">`).join('')}</div>
@@ -243,7 +133,7 @@ ${S.mode<6?`<div class="teams">${S.teams.map((t,i)=>`<div><input id="t${i}" data
 ${S.mode==6?`<p>Tap the names of the younger players. They get the throwback questions in Gen swap.</p><div class="row">${S.names.map((n,i)=>`<button id="m${i}" data-a="cr:${i}" aria-pressed="${!!S.crew?.[i]}" class="${S.crew?.[i]?'on':'dark'}">${esc(n)}</button>`).join('')}</div>`:''}
 <div class="row"><label class="row" style="min-height:44px"><input type="checkbox" id="minus" ${S.minus?'checked':''} style="width:26px;min-height:26px"> Wrong answers lose points</label></div>
 <div class="row">${B('go:board','Start playing','go d s')}</div><p>${S.mode<6?'Tap a name to move it to the other team. ':''}Changing team size resets the scores.</p>`,
-board:()=>{if(S.cl)return clue();const b=BOARDS[S.b];return `<div class="row">${BOARDS.map((x,i)=>B('b:'+i,x.n,i==S.b?'on':'dark')).join('')}</div><div class="board">${b.c.map(c=>`<h2>${c[0]}</h2>`).join('')}${[1,2,3,4,5].map(r=>b.c.map((c,i)=>{const u=S.used[`${S.b}-${i}-${r}`];return `<button class="win" data-a="clue:${i}:${r}" aria-label="${c[0]} for ${r*100}${u?', done':''}" ${u?'disabled':''}>${r*100}</button>`}).join('')).join('')}</div>`},
+board:()=>{if(S.cl)return clue();const left=[0,1,2,3,4,5].reduce((n,c)=>n+[1,2,3,4,5].filter(r=>!S.used[c+'-'+r]).length,0);return `<div class="row">${armedB?'<span>Swap this board for a new one?</span>':''}${[['mix','New random board'],['xmas','Christmas board'],['decade','Decades board']].map(([k,l])=>B('deal:'+k,armedB==k?'Yes, new board':l,armedB==k||!left?'go':'dark')).join('')}</div><div class="board">${S.bd.map((_,i)=>{const o=[1,2,3,4,5].some(r=>S.used[i+'-'+r]);return `<h2><button class="ct" data-a="swapc:${i}" ${o?'disabled':''} title="Tap to swap this category">${esc(cat(i).n)}</button></h2>`}).join('')}${[1,2,3,4,5].map(r=>S.bd.map((_,i)=>{const u=S.used[i+'-'+r];return `<button class="win" data-a="clue:${i}:${r}" aria-label="${esc(cat(i).n)} for ${r*100}${u?', done':''}" ${u?'disabled':''}>${r*100}</button>`}).join('')).join('')}</div><p style="font-size:.8em">Tap a category name to swap it for another one.</p>`},
 feud:()=>{const f=S.f,q=SV[S.fi],n=q.a.length;return `<h2 class="s">${q.q}</h2>
 <div class="doors">${q.a.map((a,i)=>f.open.includes(i)?`<button class="door open" disabled><span>${a.t}</span><span class="d">${a.p}</span></button>`:`<button class="door shut d" data-a="door:${i}" aria-label="Open answer ${i+1}">${i+1}</button>`).join('')}</div>
 <div class="row"><span class="d s">Bank ${f.bank}</span><span aria-label="${f.x} strikes">${[0,1,2].map(i=>`<span class="x ${i<f.x?'hit':''}">X</span> `).join('')}</span></div>
@@ -254,14 +144,6 @@ ${f.ph=='done'?`<div class="row">${f.open.length<n?B('rest','Show the rest'):''}
 swap:()=>{const w=S.h.sw,q=SWAP[w.i],foe=S.mode==2?esc(tn(1-w.t)):'Everyone else';return `<div class="card"><p><b>${esc(tn(w.t))}</b> is up. ${S.mode==6?(crews()?'':'This one is for '+q[0].toLowerCase()+'.'):q[0]+' on that side answers.'}</p>${w.b==null?`<h2 class="q">${q[1]}</h2><p>${foe}: will they know it?</p><div class="row">${bets()?`<span>${Object.keys(w.bb||{}).length} bets in</span>`+B('sx','Close the bets','go'):''}${bets()?'':B('sb:1','They’ll know it')}${bets()?'':B('sb:0','No chance')}</div>`:`<p>${w.b==2?'Bets are locked':foe+' bet: '+(w.b?'they’ll know it':'no chance')}</p><h2 class="q">${q[1]}</h2>${w.sh?`<div class="a d">${q[2]}</div>${w.r?`<p>${esc(w.r)}</p>${B('sn','Next question','go')}`:`<div class="row">${B('sm:1','They got it','go')}${B('sm:0','They missed it')}</div>`}`:`${bar}<div class="row">${B('tm:20','Start 20 seconds')}${B('ss','Show answer','go')}</div>`}`}<p style="font-size:.8em">Right answer: 200. Right bet: 100. ${S.mode==6?(crews()?'':'Mark who is younger on the Teams screen.'):'If your side has nobody from that crew, send anyone.'}</p></div>`},
 near:()=>{const n=S.h.ne,q=NEAR[n.i],fmt=x=>q[2]?x.toLocaleString('en-US')+' '+q[2]:x;return `<div class="card"><h2 class="q">${q[0]}</h2>${n.r?`<div class="a d">${fmt(q[1])}</div><p class="s">${esc(n.r)}</p><p>${esc(n.all||'')}</p>${B('nn','Next question','go')}`:`${bar}<p>${any()?'Send your guess from your phone. Nobody sees it until the reveal.':'Everyone writes a guess on paper first, then type them all in.'}</p><div class="names" style="width:100%">${S.names.map((x,i)=>on(i)?`<div>${esc(x)}<div class="lock ${n.g[i]!=null&&n.g[i]!==''?'yes':''}">${n.g[i]!=null&&n.g[i]!==''?'Locked in':'Thinking'}</div></div>`:`<label>${esc(x)}<input id="g${i}" data-g="${i}" type="number" inputmode="numeric" style="border:3px solid var(--pine)" value="${esc(n.g[i]??'')}"></label>`).join('')}</div><div class="row">${B('tm:45','Start 45 seconds')}${B('nr','Show who’s closest','go')}</div>`}</div>`},
 hot:()=>{const o=S.h.ho;return `<div class="card"><p><b>${esc(S.names[o.p])}</b> is in the hot seat. ${any()?'Answer on your phone.':'Write your answer in secret.'}</p><h2 class="q">${HOT[o.i]}</h2><p>Everyone else ${any()?'sends':'writes'} what they think it is. ${any()&&!o.rev?'':'Then tap everyone who matched for 150 each.'}</p>${any()?(o.rev?`<div class="ans">${S.names.map((n,i)=>o.a?.[i]?`<div class="${i==o.p?'me':''}"><small>${esc(n)}</small>${esc(o.a[i])}</div>`:'').join('')}</div>`:`<p>${Object.keys(o.a||{}).length} answers in${o.a?.[o.p]?', including the real one':''}</p>${B('hr','Show the answers','go')}`):''}<div class="row">${S.names.map((n,i)=>i==o.p?'':B('hm:'+i,(o.d[i]?'Matched: ':'')+esc(n),o.d[i]?'on':'')).join('')}</div><div class="row">${B('hs','Different question')}${B('hn','Next person','go')}</div></div>`},
-grinch:()=>{const g=S.h.gr,f=g.res.filter(x=>!x).length;let b;
- if(g.st==0)b=`<h2 class="t">Someone here is the Grinch</h2><p class="s" style="max-width:36ch">${S.names.every((_,i)=>on(i))?'Your phone will secretly tell you if it’s you. Don’t let anyone see your screen.':'Fold six slips of paper and write a G on one. Everyone draws and keeps it secret.'}</p><p style="max-width:60ch">You all work together on five group challenges. The Grinch quietly tries to make them fail without getting caught.</p>${B('gs',S.names.every((_,i)=>on(i))?'Pick the Grinch and start':'We’ve all drawn, start','go')}`;
- else if(g.res.length<5){const m=MIS[g.res.length];b=`<p>Group challenge ${g.res.length+1} of 5</p><h2 class="q" style="max-width:30ch">${m[0]}</h2>${bar}<div class="row">${B('tm:'+m[1],`Start ${m[1]} seconds`)}${B('gm:1','We did it','go')}${B('gm:0','We failed')}</div><p>Passed ${g.res.length-f}, failed ${f}</p>`}
- else if(g.w==null&&g.sec!=null)b=`<h2 class="t">Who is the Grinch?</h2><p class="s">Vote on your phone. You can talk it over first.</p><p>${Object.keys(g.vt||{}).length} of 6 votes in</p>${B('gv','Unmask the Grinch','go')}`;
- else if(g.w==null)b=`<h2 class="t">Who is the Grinch?</h2><p>On three, everyone points. Then the Grinch shows the slip. Tap the real Grinch.</p><div class="row">${S.names.map((n,i)=>B('gw:'+i,esc(n))).join('')}</div>`;
- else if(!g.r)b=`<h2 class="t">It was ${esc(S.names[g.w])}!</h2><p>Did at least three people point at the right person?</p><div class="row">${B('gc:1','Yes, caught','go')}${B('gc:0','No, got away with it')}</div>`;
- else b=`<h2 class="q">${esc(g.r)}</h2>${B('gz','Play again','go')}`;
- return `<div class="card">${b}</div>`},
 char:()=>{const c=S.h.ch,t=S.teams[team(c.p)],g=S.mode==6?others(c.p):others(c.p).filter(x=>t.m.includes(x[0]));return `<div class="card"><p>Charades</p><h2 class="t">${esc(S.names[c.p])} is acting</h2>${on(c.p)?'<p class="s">The secret word is on their phone. No talking!</p>':c.pk?`<div class="a d">${word()}</div>${B('ck','Hide the word','go')}`:`<p>Everyone else, look away.</p>${B('ck','Show '+esc(S.names[c.p])+' the word')}`}${bar}<div class="row">${B('tm:60','Start 60 seconds','go')}</div><p>Who guessed it? ${S.mode==6?'You and the actor each get 100.':'Your team gets 200.'}</p><div class="row">${g.map(([i,n])=>B('cg:'+i,esc(n))).join('')}</div><p>${c.n} guessed this turn</p><div class="row">${B('cs','Skip this word')}${B('cn','Next actor','go')}</div></div>`},
 gifts:()=>{const g=S.g;if(g.c==null)return `<h2 class="s">${g.u.length<12?esc(tn(g.t))+', pick a present':'Every present is open'}</h2><div class="gifts">${g.o.map((_,i)=>`<button data-a="gift:${i}" aria-label="Present ${i+1}" ${g.u.includes(i)?'disabled':''}>${gift(i)}</button>`).join('')}</div><div class="row">${g.u.length<12?S.teams.map((_,i)=>B('gt:'+i,esc(tn(i)),g.t==i?'on':'dark')).join(''):B('gnew','Wrap them again','go')}</div>`;
 const x=GIFTS[g.o[g.c]];return `<div class="card"><p>${esc(tn(g.t))} opened</p><h2 class="t">${x.t}</h2><p class="s" style="max-width:32ch">${x.q}</p>${x.s&&g.r==null?bar:''}<div class="row">${g.r!=null?`<b class="s">${esc(g.r)}</b>`:x.s?B('tm:'+x.s,`Start ${x.s} seconds`)+B('gr:1',`Did it: +${x.p}`,'go')+B('gr:0','Nope'):B('gr:1','Make it happen','go')}</div>${g.r!=null?B('gb','Next team','go'):''}</div>`},
@@ -270,9 +152,9 @@ final:()=>{const F=S.fin,q=FINAL[F.i];return `<div class="card">${F.st==0?`<p>Fi
 `<h2 class="q">${q[1]}</h2>${F.st==1?bar+(any()?`<p>${Object.keys(F.a||{}).length} of ${S.mode} answers in.</p>`:'')+`<div class="row">${B('tm:30','Start 30 seconds')}${B('fa','Show answer','go')}</div>`:`<div class="a d">${q[2]}</div>${F.a?`<div class="ans">${S.teams.map((_,i)=>F.a[i]?`<div><small>${esc(tn(i))} bet ${F.w[i]}</small>${esc(F.a[i])}</div>`:'').join('')}</div>`:''}${marks(F.d,i=>F.w[i],'fm')}<div class="row">${B('go:win','See who won','go')}${B('fagain','Play another final')}</div>`}`}</div>`},
 win:()=>{const r=S.teams.map((t,i)=>({n:tn(i),m:mem(t),s:t.s})).sort((a,b)=>b.s-a.s),tie=r.filter(x=>x.s==r[0].s);return `<div class="card"><h1 class="t">${tie.length>1?'It’s a tie!':esc(r[0].n)+' wins!'}</h1>${tie.length>1?'<p>Settle it with one more final question.</p>':S.mode<6?`<p>${esc(r[0].m)}</p>`:''}<div class="rank d">${r.map(x=>`<div><span>${esc(x.n)}</span><span>${x.s}</span></div>`).join('')}</div><p>Merry Christmas to all six of you!</p></div>`}};
 const marks=(d,v,a)=>`<div class="row">${S.teams.map((_,i)=>`<span class="tm">${esc(tn(i))} ${d[i]!=null?`<b>${d[i]>=0?'+':'−'}${Math.abs(d[i])}</b>`:B(`${a}:${i}:1`,'Right')+B(`${a}:${i}:0`,'Wrong')}</span>`).join('')}</div>`;
-const clue=()=>{const c=S.cl,q=BOARDS[S.b].c[c.c],r=q[c.r];
+const clue=()=>{const c=S.cl,q=cat(c.c),r=q.q[c.r-1];
  if(c.dd&&!c.v)return `<div class="card"><h2 class="t">Double present!</h2><p>Only the team that picked this window plays. Choose the team, then its bet.</p><div class="row">${S.teams.map((_,i)=>B('dt:'+i,esc(tn(i)),c.t==i?'on':'')).join('')}</div><div class="row">${[200,500,1000].map(x=>B('dv:'+x,x,'go')).join('')}${S.teams[c.t].s>1000?B('dv:'+S.teams[c.t].s,'All in: '+S.teams[c.t].s,'go'):''}</div></div>`;
- return `<div class="card"><p>${q[0]} for ${c.v}${c.dd?', '+esc(tn(c.t))+' only':''}</p><h2 class="q">${r[0]}</h2>${c.sh?`<div class="a d">${r[1]}</div>${marks(c.dd?Object.assign({},...S.teams.map((_,i)=>i==c.t?{}:{[i]:0}),c.d):c.d,()=>c.v,'cm')}${B('back','Back to the house','go')}`:
+ return `<div class="card"><p>${esc(q.n)} for ${c.v}${c.dd?', '+esc(tn(c.t))+' only':''}</p><h2 class="q">${r[0]}</h2>${c.sh?`<div class="a d">${r[1]}</div>${marks(c.dd?Object.assign({},...S.teams.map((_,i)=>i==c.t?{}:{[i]:0}),c.d):c.d,()=>c.v,'cm')}${B('back','Back to the house','go')}`:
  `${bar}<div class="row">${c.dd?'':S.teams.map((_,i)=>B('bz:'+i,(c.bz==i?'Buzzed: ':c.d[i]!=null?'Out: ':'')+esc(c.bz==i&&c.bp!=null?S.names[c.bp]:tn(i)),c.bz==i?'on':'',c.d[i]!=null?'disabled':'')).join('')}</div><div class="row">${B('tm:15','Start 15 seconds')}${c.bz!=null?B('wr','Wrong, let others buzz'):''}${B('show','Show answer','go')}</div>`}</div>`};
 const draw=()=>{S.h=S.h||nh();const max=Math.max(...S.teams.map(t=>t.s));
  app.innerHTML=`<nav>${tabs.map(([k,l])=>B('go:'+k,l,S.scr==k?'on':'')).join('')}<i></i>${B('undo','Undo','',hist.length?'':'disabled')}${B('go:join','Phones '+Object.keys(P).length+'/6',S.scr=='join'?'on':'')}${B('go:setup','Teams',S.scr=='setup'?'on':'')}${B('new',armed?'Tap again to reset':'New game')}${B('full','Full screen')}</nav><main class="house">${roof}<div class="wall">${V[S.scr]()}</div></main><footer>${S.teams.map((t,i)=>`<div class="${max>0&&t.s==max?'lead':''}"><small>${esc(tn(i))}</small><b>${t.s}</b></div>`).join('')}</footer>`;
@@ -286,12 +168,13 @@ const guess=g=>{const a=SV[S.fi].a,h=a.map((x,i)=>match(g,x)?i:-1).filter(i=>i>=
  if(n!=null)open(n);else if(h.length)S.f.msg='That one is already up there. Try again.';else miss(g)};
 const cap=i=>Math.max(500,S.teams[i].s);
 const A={
-go:k=>{S.scr=k;if(k=='win')fan();if(k=='setup')Object.values(P).forEach(p=>N[p]=S.names[p])},
-mode:m=>{push();const o=S;S=mk(o.names,+m);S.minus=o.minus;S.crew=o.crew;S.f=nf();S.g=ng()},
+go:k=>{S.scr=k;armedB=0;if(k=='win')fan();if(k=='setup')Object.values(P).forEach(p=>N[p]=S.names[p])},
+mode:m=>{push();const o=S;S=mk(o.names,+m);S.minus=o.minus;S.crew=o.crew;carry(o);S.f=nf();S.g=ng()},
 mv:p=>{push();const i=team(p);S.teams[i].m=S.teams[i].m.filter(x=>x!=p);S.teams[(i+1)%S.mode].m.push(+p);blip()},
 shuffle:()=>{push();const o=[0,1,2,3,4,5];for(let i=5;i;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}S.teams.forEach((t,i)=>t.m=o.filter((_,j)=>j%S.mode==i));blip()},
-b:i=>{S.b=+i},
-clue:(c,r)=>{push();const dd=S.dd[S.b]==c+'-'+r;S.used[`${S.b}-${c}-${r}`]=1;S.cl={c:+c,r:+r,v:dd?0:r*100,dd,t:0,d:{},bz:null,sh:0};dd?fan():blip()},
+deal:k=>{if(Object.keys(S.used).length&&Object.keys(S.used).length<30&&armedB!=k){armedB=k;return}armedB=0;push();S.bd=deal(k);S.used={};S.dd=rnd(6)+'-'+(2+rnd(3));fan()},
+swapc:i=>{push();const k=S.bd.every(x=>CATS[x].k=='xmas')?'xmas':'mix';S.bd[i]=draws(1,k,S.bd)[0]??S.bd[i];blip()},
+clue:(c,r)=>{push();armedB=0;const dd=S.dd==c+'-'+r;S.used[c+'-'+r]=1;S.cl={c:+c,r:+r,v:dd?0:r*100,dd,t:0,d:{},bz:null,sh:0};dd?fan():blip()},
 dt:i=>{S.cl.t=+i},dv:v=>{push();S.cl.v=+v},
 wr:()=>{push();stop();const c=S.cl,v=S.minus?-c.v:0;S.teams[c.bz].s+=v;c.d[c.bz]=v;c.bz=c.bp=null;buzz()},
 bz:(i,p)=>{if(S.cl.bz==null){if(S.cl.d[i]!=null)return;S.cl.bz=+i;S.cl.bp=p??null;tone(440,0,.3,'square',.12)}else if(S.cl.bz==i&&p==null)S.cl.bz=S.cl.bp=null},
@@ -313,9 +196,6 @@ sn:()=>{push();const w=S.h.sw,u=[...(w.u||[]),w.i],t=(w.t+1)%S.mode;S.h.sw={i:ne
 nr:()=>{const n=S.h.ne,a=NEAR[n.i][1],e=Object.entries(n.g).filter(([,v])=>v!==''&&isFinite(v)).map(([p,v])=>[p,Math.abs(v-a)]);if(!e.length)return 1;push();const m=Math.min(...e.map(x=>x[1])),w=e.filter(x=>x[1]==m).map(x=>x[0]),v=m?300:600;[...new Set(w.map(team))].forEach(t=>S.teams[t].s+=v);n.all=e.map(([p])=>S.names[p]+': '+Number(n.g[p]).toLocaleString('en-US')).join(', ');n.r=w.map(p=>S.names[p]).join(' and ')+(m?` ${w.length>1?'were':'was'} closest: +300`:' nailed it exactly: +600');fan()},
 nn:()=>{push();S.h.ne={i:(S.h.ne.i+1)%NEAR.length,g:{},r:null}},
 hm:p=>{push();const o=S.h.ho,on=!o.d[p];o.d[p]=on;S.teams[team(p)].s+=on?150:-150;if(on)ding()},hr:()=>{push();S.h.ho.rev=1;fan()},hs:()=>{push();const o=S.h.ho;o.i=(o.i+1)%HOT.length;o.a={};o.rev=0},hn:()=>{push();const o=S.h.ho;S.h.ho={i:(o.i+1)%HOT.length,p:(o.p+1)%6,d:{}}},
-gv:()=>{push();const g=S.h.gr,v=Object.values(g.vt||{}).filter(x=>x==g.sec).length;g.n=v;const h=hist.length;A.gw(g.sec);A.gc(v>=3?'1':'0');hist.length=Math.min(hist.length,h);g.r='It was '+S.names[g.sec]+'! '+v+(v==1?' vote':' votes')+' got it right. '+g.r},
-gs:()=>{push();S.h.gr.st=1;if(S.names.every((_,i)=>on(i))){S.h.gr.sec=rnd(6);S.h.gr.vt={}}fan()},gm:ok=>{push();S.h.gr.res.push(+ok);ok=='1'?ding():buzz()},gw:p=>{push();S.h.gr.w=+p;fan()},
-gc:y=>{push();const g=S.h.gr,bonus=g.res.filter(x=>!x).length>2?200:0,t=S.teams[team(g.w)];if(y=='1')S.names.forEach((_,p)=>{if(p!=g.w)S.teams[team(p)].s+=100});else t.s+=500;t.s+=bonus;g.r=(y=='1'?'Caught! Everyone else earns 100 for their side.':S.names[g.w]+' got away with it: +500.')+(bonus?' Plus 200 to the Grinch for three failed challenges.':'')},gz:()=>{push();S.h.gr=nh().gr},
 gt:i=>{S.g.t=+i},gift:i=>{push();S.g.c=+i;S.g.u.push(+i);S.g.r=null;fan()},gnew:()=>{push();S.g=ng()},gb:()=>{push();S.g.c=null;S.g.t=(S.g.t+1)%S.mode},
 gr:ok=>{push();const g=S.g,x=GIFTS[g.o[g.c]],T=S.teams,me=T[g.t];if(ok=='0'){g.r='No points this time';buzz();return}
  if(x.p){me.s+=x.p;g.r=(x.p>0?'+':'−')+Math.abs(x.p);x.p>0?ding():buzz();return}
@@ -326,7 +206,7 @@ fm:(i,ok)=>{push();const v=ok=='1'?S.fin.w[i]:-S.fin.w[i];S.teams[i].s+=v;S.fin.
 fagain:()=>{push();S.fin={i:(S.fin.i+1)%FINAL.length,st:0,w:Array(S.mode).fill(0),d:{}}},
 undo:()=>{stop();if(hist.length)S=JSON.parse(hist.pop());Object.entries(N).forEach(([p,n])=>S.names[p]=n)},
 kick:()=>{Object.keys(P).forEach(id=>L.send({to:id,v:{k:'name'}}));P={};N={};keep()},
-new:()=>{if(!armed){armed=setTimeout(()=>{armed=0;draw()},3000);return}clearTimeout(armed);armed=0;push();const o=S;S=mk(o.names,o.mode);S.teams.forEach((t,i)=>{t.n=o.teams[i].n;t.m=o.teams[i].m});S.minus=o.minus;S.crew=o.crew;S.f=nf();S.g=ng();S.scr='board'},
+new:()=>{if(!armed){armed=setTimeout(()=>{armed=0;draw()},3000);return}clearTimeout(armed);armed=0;push();const o=S;S=mk(o.names,o.mode);S.teams.forEach((t,i)=>{t.n=o.teams[i].n;t.m=o.teams[i].m});S.minus=o.minus;S.crew=o.crew;carry(o);S.f=nf();S.g=ng();S.scr='board'},
 full:()=>{const d=document,e=d.documentElement;try{const p=d.fullscreenElement?d.exitFullscreen():e.requestFullscreen?e.requestFullscreen():e.webkitRequestFullscreen?.();p?.catch?.(()=>{})}catch(x){}return 1}};
 // ---- phones: each phone is a simple remote that shows whatever view() returns for its player
 let P={};try{P=JSON.parse(localStorage.getItem('xmas-phones'))||{}}catch(e){}
@@ -338,16 +218,13 @@ const others=p=>S.names.map((n,i)=>[i,n]).filter(x=>x[0]!=p);
 const view=p=>{const t=team(p),h=S.h;
  if(S.scr=='join')return wait('You’re in, '+S.names[p]+'!','Waiting for everyone else');
  if(S.scr=='setup')return wait('You’re in, '+S.names[p]+'!',S.mode==6?'Everyone for themselves':'You’re on '+tn(t));
- if(S.scr=='board'){const c=S.cl;if(!c)return wait('Pick a window','Call out a category and a number');const q='b'+S.b+c.c+c.r;if(c.dd)return wait('Double present!',c.t==t?'Your side is up':'Only '+tn(c.t)+' plays');if(c.sh)return wait();
+ if(S.scr=='board'){const c=S.cl;if(!c)return wait('Pick a window','Call out a category and a number');const q='b'+S.bd[c.c]+'-'+c.r+'-';if(c.dd)return wait('Double present!',c.t==t?'Your side is up':'Only '+tn(c.t)+' plays');if(c.sh)return wait();
   if(c.d[t]!=null)return wait('Already tried',S.mode==6?'You’re out on this one':'Your side is out on this one');
-  if(c.bz==null)return{k:'buzz',q:q+Object.keys(c.d).length,t:BOARDS[S.b].c[c.c][0]+' for '+c.v,s:''};
+  if(c.bz==null)return{k:'buzz',q:q+Object.keys(c.d).length,t:cat(c.c).n+' for '+c.v,s:''};
   return c.bp==p?{...wait('You’re first!','Say your answer out loud'),hot:1}:wait((c.bp!=null?S.names[c.bp]:tn(c.bz))+' buzzed','Get ready in case it’s wrong')}
  if(S.scr=='swap'){const w=h.sw,q=SWAP[w.i];if(w.b==null)return t==w.t?wait(S.mode==6?'You’re up next':'Your side is up',S.mode==6?'Wait for the bets':q[0]+' answers'):w.bb?.[p]!=null?wait('Bet is in'):{k:'pick',q:'s'+w.i,t:q[1],s:'Will '+tn(w.t)+' know it?'+(S.mode==6?'':' First tap sets the bet.'),o:[[1,'They’ll know it'],[0,'No chance']]};return t==w.t&&!w.sh?wait('Answer out loud',S.mode==6?'':q[0]+' answers'):wait()}
  if(S.scr=='near'){const n=h.ne,q=NEAR[n.i],g=n.g[p];if(n.r)return wait('Look up!',n.r);return{k:'num',q:'n'+n.i,t:q[0],s:g?'Locked in: '+Number(g).toLocaleString('en-US')+'. You can still change it.':'Nobody sees it until the reveal'}}
  if(S.scr=='hot'){const o=h.ho,a=o.a?.[p];if(o.rev)return wait();return{k:'text',q:'h'+o.i+'-'+o.p,t:HOT[o.i],s:a?'Sent: '+a+'. You can still change it.':p==o.p?'This one’s about you. Tell the truth!':'What will '+S.names[o.p]+' say?'}}
- if(S.scr=='grinch'){const g=h.gr;if(g.sec==null)return wait('Eyes on the TV',g.st?'':'Secret roles are coming');if(g.r)return wait('Look up!');
-  if(g.res.length<5)return{k:'role',q:'r',t:'Your secret role',s:'Hold the button when nobody is looking',x:p==g.sec?'You are the Grinch! Quietly make the challenges fail.':'You are not the Grinch. Help the group and watch for the Grinch.'};
-  return g.vt[p]!=null?wait('Vote sent','You picked '+S.names[g.vt[p]]):{k:'pick',q:'g',t:'Who is the Grinch?',s:'Pick one',o:others(p)}}
  if(S.scr=='feud'){const f=S.f,q=SV[S.fi].q;if(f.ph=='done')return wait();if(!f.bz&&!f.open.length&&!f.x)return{k:'buzz',q:'f'+S.fi,t:q,s:'Buzz to play this one'};if(f.ph=='steal'&&S.mode==6?t!=f.o:f.t==t)return{k:'text',q:'f'+S.fi+'-'+f.ph+f.x+'-'+f.open.length,t:q,s:f.ph=='steal'?S.mode==6?'First guess in gets the steal!':'One guess to steal it. Agree first!':''+(S.mode==6?'You’re up':'Your side is up')+'. Send a guess.'};return wait(tn(f.t)+' is up',f.ph=='steal'?'They get one guess to steal':'Get ready to steal')}
  if(S.scr=='likely'){if(S.ld)return wait('Look up!',S.lm||'');const v=S.lv?.[p];return v!=null?wait('Vote sent','You picked '+S.names[v]):{k:'pick',q:'l'+S.li,t:'Who’s most likely to '+LIKELY[S.li]+'?',s:'You can pick yourself',o:S.names.map((n,i)=>[i,n])}}
  if(S.scr=='char'){const c=h.ch;return c.p==p?{...wait(word(),'Act it out. No talking!'),hot:1}:wait('Shout it out!','Guess what '+S.names[c.p]+' is acting out')}
@@ -357,7 +234,7 @@ const view=p=>{const t=team(p),h=S.h;
 const act=(p,v,q)=>{const w=view(p);if(w.q!==q||w.k=='wait'||w.k=='role')return;const t=team(p),h=S.h;v=String(v??'').trim().slice(0,60);
  if(w.k!='buzz'&&!v)return;if(w.k=='pick'&&!w.o.some(o=>o[0]==v))return;if(w.k=='num'&&!(isFinite(v)&&Math.abs(v)<1e12))return;
  if(S.scr=='board'){stop();A.bz(t,p)}else if(S.scr=='swap'){if(bets()){const w=h.sw;(w.bb=w.bb||{})[p]=+v;blip();if(Object.values(P).every(x=>team(x)==w.t||w.bb[x]!=null))w.b=2}else A.sb(v)}else if(S.scr=='near'){h.ne.g[p]=v;blip()}
- else if(S.scr=='hot'){(h.ho.a=h.ho.a||{})[p]=v;blip()}else if(S.scr=='grinch'){h.gr.vt[p]=+v;blip()}
+ else if(S.scr=='hot'){(h.ho.a=h.ho.a||{})[p]=v;blip()}
  else if(S.scr=='feud'){if(w.k=='buzz')A.fb(p);else{if(S.f.ph=='steal')S.f.t=t;guess(v)}}else if(S.scr=='likely'){(S.lv=S.lv||{})[p]=+v;blip()}
  else if(S.scr=='final'){const F=S.fin;if(F.st==0){F.w[t]=Math.max(0,Math.min(cap(t),Math.round(+v)));(F.pb=F.pb||{})[t]=1}else(F.a=F.a||{})[t]=v;blip()}
  soft()};
@@ -379,7 +256,7 @@ app.addEventListener('focusin',e=>{if(e.target.dataset.n!=null)e.target.select()
 app.addEventListener('change',e=>{if(e.target.dataset.n!=null||e.target.dataset.t!=null)app.querySelectorAll('footer small').forEach((x,i)=>x.textContent=tn(i))});
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||S.scr!='board'||!S.cl||S.cl.sh||!S.cl.v||S.cl.dd)return;const n=+e.key;if(n>=1&&n<=S.mode&&S.cl.bz==null&&S.cl.d[n-1]==null){S.cl.bz=n-1;S.cl.bp=null;tone(440,0,.3,'square',.12);const w=$('tb')?.style.width;draw();if(w)$('tb').style.width=w}});
 $('flakes').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${i*397%1600}" cy="${i*211%760}" r="${2+i%4}" opacity="${.4+i%3*.2}"/>`).join('');
-const start=d=>{let o=d&&d.v?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('xmas-showdown'))}catch(e){}S=o&&o.v==1?o:fresh();S.f=S.f||nf();S.g=S.g||ng();draw()};
+const start=d=>{let o=d&&d.v?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('xmas-showdown'))}catch(e){}S=o&&o.v==2?o:fresh();S.f=S.f||nf();S.g=S.g||ng();S.bd=S.bd||deal('mix');draw()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
 }
 </script></body></html>
