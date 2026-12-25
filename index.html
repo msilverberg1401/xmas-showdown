@@ -72,6 +72,7 @@ footer small{font-size:clamp(13px,1.8vmin,20px);overflow-wrap:anywhere}
 .card .who button.ok,.who span.ok{background:var(--glow);color:var(--ink)}.card .who button:hover{outline:3px solid var(--pine);background:#f3e6e8}.card .who button.ok:hover{background:var(--glow)}
 .bon{width:100%;display:grid;gap:7px}.bon>div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;text-align:left}.bon span::first-letter{text-transform:uppercase}.bon b{background:var(--glow);border-radius:10px;padding:.3em .6em;display:flex;justify-content:space-between;gap:.4em;overflow-wrap:anywhere}.bon b.hid{background:var(--pine);color:#fff;justify-content:center}.bon i{font-style:normal}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vmin,30px);width:100%}.tile{min-height:clamp(110px,34vmin,420px);color:var(--ink);padding:.3em;line-height:1.1}.tile small{display:block;font:800 clamp(13px,2.4vmin,28px)/1.3 Nunito,sans-serif;margin-top:.5em}
+.clock{display:flex;align-items:center;justify-content:center;gap:.6em;width:100%}.clock b{font-size:clamp(28px,6vmin,76px);line-height:1;min-width:1.4em;color:var(--brick)}
 .how{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:.55em;width:min(100%,1150px);text-align:left;font-size:clamp(19px,3.7vmin,48px);line-height:1.25}.how li{counter-increment:n;display:flex;gap:.6em;align-items:center}.how li::before{content:counter(n);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-family:"Lilita One",Impact,sans-serif}
 form{display:flex;gap:8px;width:min(100%,760px);margin:auto}
 .t{font-size:clamp(30px,7vmin,84px)}.s{font-size:clamp(24px,4.6vmin,56px)}
@@ -83,11 +84,12 @@ p{margin:0}
 <div id="app"></div><div id="fx" aria-hidden="true"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
-<script src="questions.js?v=7"></script>
-<script src="link.js?v=7"></script>
-<script src="howto.js?v=7"></script>
-<script src="voice.js?v=7"></script>
-<script src="phone.js?v=7"></script>
+<script src="questions.js?v=8"></script>
+<script src="link.js?v=8"></script>
+<script src="howto.js?v=8"></script>
+<script src="music.js?v=8"></script>
+<script src="voice.js?v=8"></script>
+<script src="phone.js?v=8"></script>
 <script>
 if(!window.PHONE){
 // every device gets its own question order, and it keeps moving forward so games don't repeat
@@ -127,8 +129,9 @@ const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 let ac;const tone=(f,t,d,ty='triangle',v=.2)=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)}catch(e){}};
 const ding=()=>[784,988,1319].forEach((f,i)=>tone(f,i*.09,.5)),buzz=()=>{tone(130,0,.6,'sawtooth',.18);tone(98,0,.6,'square',.1)},blip=()=>tone(660,0,.15),fan=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,.5));
 // timer
-let tk;const stop=()=>{clearInterval(tk);tk=0};
-const timer=s=>{stop();const end=Date.now()+s*1e3;let last=s;tk=setInterval(()=>{const l=(end-Date.now())/1e3,b=$('tb');if(!b||l<=0){stop();if(b){b.style.width=0;buzz()}return}b.style.width=l/s*100+'%';const c=Math.ceil(l);if(c<last&&c<=5)blip();last=c},100)};
+let tk;const stop=()=>{clearInterval(tk);tk=0;Music.stop()};
+const timer=(s,over)=>{stop();if(S.scr=='board')Music.start();const end=Date.now()+s*1e3;let last=s;tk=setInterval(()=>{const l=(end-Date.now())/1e3,b=$('tb'),n=$('tn');if(!b||l<=0){stop();if(b){b.style.width=0;if(n)n.textContent=0;over?over():buzz()}return}b.style.width=l/s*100+'%';const c=Math.ceil(l);if(n)n.textContent=c;if(c<last&&c<=5)blip();last=c},100)};
+const CLOCK=60,clock=()=>timer(CLOCK,()=>{ding();say('Time’s up! Lock in your answers.')});
 const bar='<div class="bar"><span id="tb"></span></div>';
 const B=(a,l,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${l}</button>`;
 // host voice: the browser's own speech, so nothing is recorded or sent anywhere
@@ -212,7 +215,7 @@ let bT;const brev=()=>{const b=S.fb,w=bturn();if(!b||S.scr!='feud'||(b.st!=2&&b.
  if(b.sh[w]>=5){b.run=0;const t=bsum();if(t>=GOAL&&!b.won){b.won=1;S.teams[b.t].s+=1000;setTimeout(()=>{fan();party();say(tn(b.t)+' wins the bonus round!')},1500)}}
  soft();if(b.sh[w]<5)bT=setTimeout(brev,2300)},1900)};
 const clue=()=>{const c=S.cl,q=cat(c.c),r=q.q[c.r-1];
- if(c.all){const ph=Object.values(P),inn=ph.filter(p=>c.an[p]).length;return `<div class="card"><p>${esc(q.n)} for ${c.v}${c.x2?'. Double points!':''}</p><h2 class="q">${r[0]}</h2>${c.sh?`<div class="a d up">${r[1]}</div><div class="who">${who(c)}</div><p>Marked wrong but should count? Tap the name.</p>${B('back','Next question','go s')}`:`<div class="who">${who(c)}</div><p>${ph.length?(inn==ph.length?'Everyone’s in!':capt()?'Talk it over, then your teammate types the answer. No rush.':'No rush. Type your answer on your phone.'):'Write your answers down. No rush.'}</p><div class="row">${B('hear','Read it again')}${B('show','Show answer','go s')}</div>`}</div>`}
+ if(c.all){const ph=Object.values(P),inn=ph.filter(p=>c.an[p]).length;return `<div class="card"><p>${esc(q.n)} for ${c.v}${c.x2?'. Double points!':''}</p><h2 class="q">${r[0]}</h2>${c.sh?`<div class="a d up">${r[1]}</div><div class="who">${who(c)}</div><p>Marked wrong but should count? Tap the name.</p>${B('back','Next question','go s')}`:`<div class="who">${who(c)}</div><div class="clock"><b id="tn" class="d">${CLOCK}</b>${bar}</div><p>${ph.length?(inn==ph.length?'Everyone’s in!':capt()?'Talk it over, then your teammate types the answer. No rush.':'No rush. Type your answer on your phone.'):'Write your answers down. No rush.'}</p><div class="row">${B('hear','Read it again')}${B('clock','Restart clock')}${B('music',Music.on?'Music on':'Music off')}${B('show','Show answer','go s')}</div>`}</div>`}
  if(c.dd&&!c.v)return `<div class="card"><h2 class="t">Double present!</h2><p>Only the team that picked this window plays. Choose the team, then its bet.</p><div class="row">${S.teams.map((_,i)=>B('dt:'+i,esc(tn(i)),c.t==i?'on':'')).join('')}</div><div class="row">${[200,500,1000].map(x=>B('dv:'+x,x,'go')).join('')}${S.teams[c.t].s>1000?B('dv:'+S.teams[c.t].s,'All in: '+S.teams[c.t].s,'go'):''}</div></div>`;
  return `<div class="card"><p>${esc(q.n)} for ${c.v}${c.dd?', '+esc(tn(c.t))+' only':''}</p><h2 class="q">${r[0]}</h2>${c.sh?`<div class="a d">${r[1]}</div>${marks(c.dd?Object.assign({},...S.teams.map((_,i)=>i==c.t?{}:{[i]:0}),c.d):c.d,()=>c.v,'cm')}${B('back','Back to the house','go')}`:
  `${bar}<div class="row">${c.dd?'':S.teams.map((_,i)=>B('bz:'+i,(c.bz==i?'Buzzed: ':c.d[i]!=null?'Out: ':'')+esc(c.bz==i&&c.bp!=null?S.names[c.bp]:tn(i)),c.bz==i?'on':'',c.d[i]!=null?'disabled':'')).join('')}</div><div class="row">${B('tm:15','Start 15 seconds')}${c.bz!=null?B('wr','Wrong, let others buzz'):''}${B('show','Show answer','go')}</div>`}</div>`};
@@ -247,6 +250,7 @@ const stat=(p,k,n=1)=>{const x=S.st[p]=S.st[p]||{};x[k]=(x[k]||0)+n};
 const mark=(c,p,ok)=>{if(!!c.ok[p]==!!ok)return;c.ok[p]=ok?1:0;S.teams[team(p)].s+=ok?c.v:-c.v;if(!capt())stat(p,'trivia',ok?1:-1)};
 const actor=()=>{const p=S.h.ch.p;say(S.names[p]+', you’re up. '+(holder()==p?'Your secret word is on your phone.':holder()!=null?'Go look at '+S.names[holder()]+'’s phone for your secret word.':'Everyone else, look away.'))};
 const CHEER=['Nice work!','Way to go!','Beautiful!','Love it!'],AWW=['Ooh, tough one.','That was a tricky one.','Nobody? Wow.'];const pick=a=>a[rnd(a.length)];
+const allIn=()=>{const p=Object.values(P);return p.length>0&&p.every(x=>S.cl.an[x])};
 const readQ=()=>{const c=S.cl,q=cat(c.c);say(q.n+' for '+c.v+(c.x2?', double points':'')+'. '+q.q[c.r-1][0]);Voice.prep('The answer is '+q.q[c.r-1][1]+'.')};
 let sus=0,fresh1=-1;
 const tryGuess=(g,p)=>{if(S.fb)return bput(g);if(sus||(S.f.ph=='face'&&!S.f.bz)||S.f.ph=='choice'||S.f.ph=='done')return;const n=p!=null?label(p):tn(S.f.t),k='f'+S.fi;stop();fx(`<div class="say d"><small>${esc(n)} says</small>${esc(g)}</div>`,2300);roll(2);say(n+' says, '+g);
@@ -262,7 +266,7 @@ shuffle:()=>{if(S.mode==6)A.mode(2);push();const o=shuf(6);S.teams.forEach((t,i)
  setTimeout(()=>{fx(`<div class="say d">${T.map(([n,m])=>`<small>${esc(n)}</small>${esc(list(m))}`).join('<br>')}</div>`,5000);ding();say(T.map(([n,m])=>n+': '+list(m)).join('. ')+'.')},1500)},
 deal:k=>{if(Object.keys(S.used).length&&Object.keys(S.used).length<30&&armedB!=k){armedB=k;return}armedB=0;push();S.bd=deal(k);S.used={};S.dd=rnd(6)+'-'+(2+rnd(3));fan()},
 swapc:i=>{push();const k=S.bd.every(x=>CATS[x].k=='xmas')?'xmas':'mix';S.bd[i]=draws(1,k,S.bd)[0]??S.bd[i];blip()},
-clue:(c,r)=>{push();armedB=0;const dd=S.dd==c+'-'+r;S.used[c+'-'+r]=1;S.cl=S.all?{c:+c,r:+r,v:r*(dd?200:100),x2:dd,all:1,an:{},ok:{},sh:0,d:{},t:0}:{c:+c,r:+r,v:dd?0:r*100,dd,t:0,d:{},bz:null,sh:0};dd?fan():blip();if(S.all||!dd)readQ()},
+clue:(c,r)=>{push();armedB=0;const dd=S.dd==c+'-'+r;S.used[c+'-'+r]=1;S.cl=S.all?{c:+c,r:+r,v:r*(dd?200:100),x2:dd,all:1,an:{},ok:{},sh:0,d:{},t:0}:{c:+c,r:+r,v:dd?0:r*100,dd,t:0,d:{},bz:null,sh:0};dd?fan():blip();if(S.all||!dd)readQ();if(S.all){const k=S.cl,n=cat(k.c).q[k.r-1][0].split(' ').length+cat(k.c).n.split(' ').length;setTimeout(()=>{if(S.cl===k&&!k.sh&&S.scr=='board'&&!S.hw&&!tk&&!allIn())clock()},Voice.on?2600+n*370:900)}},clock:()=>{clock();return 1},music:()=>{Music.toggle(!!tk);return soft(),1},
 dt:i=>{S.cl.t=+i},dv:v=>{push();S.cl.v=+v;readQ()},
 wr:()=>{push();stop();const c=S.cl,v=S.minus?-c.v:0;S.teams[c.bz].s+=v;c.d[c.bz]=v;c.bz=c.bp=null;buzz()},
 bz:(i,p)=>{if(S.cl.bz==null){if(S.cl.d[i]!=null)return;S.cl.bz=+i;S.cl.bp=p??null;tone(440,0,.3,'square',.12)}else if(S.cl.bz==i&&p==null)S.cl.bz=S.cl.bp=null},
@@ -341,7 +345,7 @@ const view=p=>{const t=team(p),h=S.h;if(S.hw&&S.hw==S.scr)return wait('How to pl
  return wait('Merry Christmas!','Thanks for playing')};
 const act=(p,v,q)=>{const w=view(p);if(w.q!==q||w.k=='wait'||w.k=='role')return;const t=team(p),h=S.h;v=String(v??'').trim().slice(0,60);
  if(w.k!='buzz'&&!v)return;if(w.k=='pick'&&!w.o.some(o=>o[0]==v))return;if(w.k=='num'&&!(isFinite(v)&&Math.abs(v)<1e12))return;
- if(S.scr=='board'){if(S.cl.all){S.cl.an[p]=v;blip()}else{stop();A.bz(t,p);say(S.names[p]+'!')}}else if(S.scr=='swap'){if(bets()){const w=h.sw;(w.bb=w.bb||{})[p]=+v;blip();if(Object.values(P).every(x=>team(x)==w.t||w.bb[x]!=null))w.b=2}else A.sb(v)}else if(S.scr=='near'){h.ne.g[p]=v;blip()}
+ if(S.scr=='board'){if(S.cl.all){S.cl.an[p]=v;blip();if(allIn()&&tk){stop();ding()}}else{stop();A.bz(t,p);say(S.names[p]+'!')}}else if(S.scr=='swap'){if(bets()){const w=h.sw;(w.bb=w.bb||{})[p]=+v;blip();if(Object.values(P).every(x=>team(x)==w.t||w.bb[x]!=null))w.b=2}else A.sb(v)}else if(S.scr=='near'){h.ne.g[p]=v;blip()}
  else if(S.scr=='hot'){(h.ho.a=h.ho.a||{})[p]=v;blip()}
  else if(S.scr=='feud'){if(w.k=='buzz')A.fb(p);else if(w.k=='pick')A.pp(v);else tryGuess(v,p)}else if(S.scr=='likely'){(S.lv=S.lv||{})[p]=+v;blip()}
  else if(S.scr=='final'){const F=S.fin;if(F.st==0){F.w[t]=Math.max(0,Math.min(cap(t),Math.round(+v)));(F.pb=F.pb||{})[t]=1}else(F.a=F.a||{})[t]=v;blip()}
