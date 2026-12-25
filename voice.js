@@ -1,8 +1,7 @@
 // The host voice. On a computer with WebGPU it uses Kokoro, an open AI voice model that runs inside this browser
 // (about 330 MB the first time, then cached). Until it is ready, or anywhere it can't run, the built-in system voice speaks.
-const HOSTS=[['af_heart','Holly'],['af_bella','Joy'],['am_michael','Nick'],['am_fenrir','Rudy'],['bf_emma','Emma']];
 const Voice={on:1,host:'af_heart',status:'',ready:false,onstatus:null};
-{try{Voice.on=localStorage.getItem('xmas-voice')=='0'?0:1;const h=localStorage.getItem('xmas-host');if(HOSTS.some(x=>x[0]==h))Voice.host=h}catch(e){}
+{try{Voice.on=localStorage.getItem('xmas-voice')=='0'?0:1;}catch(e){}
 let tts,ctx,turn=0,src=null,chain=Promise.resolve(),tail=Promise.resolve(),loading=false,pct=-1;const made=new Map();
 const status=t=>{Voice.status=t;Voice.onstatus&&Voice.onstatus()};
 // spell things out the way a person would say them
@@ -17,7 +16,7 @@ Voice.say=(t,add)=>{if(!Voice.on)return;if(!add)Voice.stop();if(!Voice.ready)ret
  tail=tail.then(async()=>{for(let i=0;i<as.length;i++){if(n!=turn)return;let a;try{a=await as[i]}catch(e){if(n==turn)old(ps.slice(i).join(' '));return}await play(a,n);if(n==turn&&i<as.length-1)await new Promise(r=>setTimeout(r,120))}})};
 // get a line ready ahead of time so it plays at once
 Voice.prep=t=>{if(Voice.on&&Voice.ready)parts(t).forEach(p=>make(p,null).catch(()=>{}))};
-Voice.save=()=>{try{localStorage.setItem('xmas-voice',Voice.on);localStorage.setItem('xmas-host',Voice.host)}catch(e){}};
+Voice.save=()=>{try{localStorage.setItem('xmas-voice',Voice.on)}catch(e){}};
 Voice.load=async()=>{if(loading||Voice.ready||!Voice.on||window.PHONE)return;loading=true;try{
  if(!navigator.gpu||!await navigator.gpu.requestAdapter()){status('Using your computer’s voice. Chrome on a laptop gets a better one.');return}
  status('Loading the better voice…');const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');
